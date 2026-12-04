@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RSP-9000</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hud-bar">
+    <div class="brand">
+      <h1>RSP-9000</h1>
+    </div>
+    <div class="serial-controls">
+      <button id="connectBtn" class="pixel-btn blue-btn">CONNECT ARDUINO</button>
+      <span id="statusDot" class="status-dot offline"></span>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section id="view-home" class="view active">
+      <div class="home-grid">
+        <div class="menu-column">
+          <button class="menu-card" onclick="switchView('view-rps')">
+            <span class="card-tag">MODE 01</span>
+            <h2>Rock Paper Scissors</h2>
+            <span class="card-sub">3-2-1 RANDOM DUEL</span>
+          </button>
+
+          <button class="menu-card" onclick="switchView('view-cricket')">
+            <span class="card-tag">MODE 02</span>
+            <h2>Hand Cricket</h2>
+            <span class="card-sub">1-6 RUNS + CALCULATOR</span>
+          </button>
+
+          <button class="menu-card" onclick="switchView('view-custom')">
+            <span class="card-tag">MODE 03</span>
+            <h2>Custom Movements</h2>
+            <span class="card-sub">5-FINGER SERVO SLIDERS</span>
+          </button>
+        </div>
+
+        <div class="showcase-column">
+          <div class="arm-frame">
+            <div class="pixel-hand-stage">
+              <img src="videos/idle_hand.gif" alt="RSP-9000 Idle Hand Moving Fingers" class="hand-sprite" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-rps" class="view">
+      <div class="top-nav-row">
+        <button class="pixel-btn back-btn" onclick="switchView('view-home')">◄ BACK</button>
+        <div class="mode-title-box">
+          <h2>Rock Paper Scissors</h2>
+        </div>
+        <div class="spacer"></div>
+      </div>
+
+      <div class="arena-center">
+        <div id="rps-counter" class="counter-display">1... 2... 3</div>
+
+        <div class="sign-display-box">
+          <div class="pixel-hand-stage large">
+            <img id="rps-idle-video" src="videos/idle_hand.gif" alt="Idle Hand" class="hand-sprite" />
+            <img id="rps-hand-img" src="images/rock.png" alt="Rock Paper Scissors Sign" class="hand-sprite hidden" />
+          </div>
+          <div id="rps-result-label" class="result-banner">READY TO PLAY</div>
+        </div>
+
+        <button id="rps-play-btn" class="play-circle-btn" onclick="playRPS()">PLAY</button>
+      </div>
+    </section>
+
+    <section id="view-cricket" class="view">
+      <div class="top-nav-row">
+        <button class="pixel-btn back-btn" onclick="switchView('view-home')">◄ BACK</button>
+        <div class="mode-title-box">
+          <h2>Hand Cricket</h2>
+        </div>
+        <div class="spacer"></div>
+      </div>
+
+      <div class="cricket-layout">
+        <div class="cricket-center">
+          <div id="hc-inning-badge" class="inning-badge">YOU ARE BATTING (BOT BOWLING)</div>
+          <div id="hc-counter" class="counter-display">1... 2... 3</div>
+
+          <div class="sign-display-box">
+            <div class="pixel-hand-stage large">
+              <img id="hc-idle-video" src="videos/idle_hand.gif" alt="Idle Hand" class="hand-sprite" />
+              <img id="hc-hand-img" src="images/rock.png" alt="Hand Cricket Sign" class="hand-sprite hidden" />
+            </div>
+            <div id="hc-selected-number" class="result-banner">Shows number selected</div>
+          </div>
+
+          <button id="hc-play-btn" class="play-circle-btn" onclick="playHandCricket()">PLAY</button>
+        </div>
+
+        <aside class="runs-calculator">
+          <div class="calc-header">Calculator of runs</div>
+          <div class="calc-screen">
+            <div class="score-row">
+              <span>YOUR SCORE:</span>
+              <span id="user-runs" class="score-num">0</span>
+            </div>
+            <div class="score-row">
+              <span>BOT SCORE:</span>
+              <span id="bot-runs" class="score-num orange-text">0</span>
+            </div>
+            <div class="score-row">
+              <span>TARGET:</span>
+              <span id="target-runs" class="score-num">-</span>
+            </div>
+            <div class="score-row">
+              <span>BALLS:</span>
+              <span id="total-balls" class="score-num">0</span>
+            </div>
+            <div class="score-row">
+              <span>LAST BOT THROW:</span>
+              <span id="last-throw" class="score-num orange-text">-</span>
+            </div>
+            <div id="calc-log" class="calc-log">Press PLAY to bowl, then add your runs or click OUT!</div>
+          </div>
+
+          <div class="calc-controls">
+            <div class="calc-btn-grid">
+              <button class="calc-btn" onclick="addRuns(1)">+1</button>
+              <button class="calc-btn" onclick="addRuns(2)">+2</button>
+              <button class="calc-btn" onclick="addRuns(3)">+3</button>
+              <button class="calc-btn" onclick="addRuns(4)">+4</button>
+              <button class="calc-btn" onclick="addRuns(5)">+5</button>
+              <button class="calc-btn orange-bg" onclick="addRuns(6)">+6</button>
+            </div>
+            <div class="calc-actions">
+              <button id="out-btn" class="calc-btn out-btn" onclick="triggerOut()">OUT!</button>
+              <button class="calc-btn reset-btn" onclick="resetScore()">RESET</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+
+    <section id="view-custom" class="view">
+      <div class="top-nav-row">
+        <button class="pixel-btn back-btn" onclick="switchView('view-home')">◄ BACK</button>
+        <div class="mode-title-box">
+          <h2>Custom Movements</h2>
+        </div>
+        <div class="spacer"></div>
+      </div>
+
+      <div class="custom-layout">
+        <div class="sliders-panel">
+          <div class="sliders-row">
+            <div class="slider-unit">
+              <span class="deg-val" id="val-0">0°</span>
+              <input type="range" min="0" max="180" value="0" class="v-slider" id="slider-0" oninput="updateCustomFingers()" />
+              <label>THUMB</label>
+            </div>
+            <div class="slider-unit">
+              <span class="deg-val" id="val-1">0°</span>
+              <input type="range" min="0" max="180" value="0" class="v-slider" id="slider-1" oninput="updateCustomFingers()" />
+              <label>INDEX</label>
+            </div>
+            <div class="slider-unit">
+              <span class="deg-val" id="val-2">0°</span>
+              <input type="range" min="0" max="180" value="0" class="v-slider" id="slider-2" oninput="updateCustomFingers()" />
+              <label>MIDDLE</label>
+            </div>
+            <div class="slider-unit">
+              <span class="deg-val" id="val-3">0°</span>
+              <input type="range" min="0" max="180" value="0" class="v-slider" id="slider-3" oninput="updateCustomFingers()" />
+              <label>RING</label>
+            </div>
+            <div class="slider-unit">
+              <span class="deg-val" id="val-4">0°</span>
+              <input type="range" min="0" max="180" value="0" class="v-slider" id="slider-4" oninput="updateCustomFingers()" />
+              <label>PINKY</label>
+            </div>
+          </div>
+
+          <div class="preset-bar">
+            <button class="pixel-btn small" onclick="setPreset([0,0,0,0,0])">IDLE / OPEN</button>
+            <button class="pixel-btn small" onclick="setPreset([180,180,180,180,180])">FIST</button>
+            <button class="pixel-btn small" onclick="setPreset([180,0,0,180,180])">PEACE</button>
+            <button class="pixel-btn small" onclick="setPreset([180,0,180,180,180])">ONE</button>
+            <button class="pixel-btn small" onclick="setPreset([0,180,180,180,180])">THUMB UP</button>
+          </div>
+        </div>
+
+        <div class="custom-info-panel">
+          <div class="pixel-hand-stage">
+            <img id="custom-idle-video" src="videos/idle_hand.gif" alt="Idle Hand" class="hand-sprite" />
+            <img id="custom-hand-img" src="images/hero_hand.png" alt="Custom Pose Preview" class="hand-sprite hidden" />
+          </div>
+          <h3 class="controller-title">Five Finger Five slider Movements Controller</h3>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

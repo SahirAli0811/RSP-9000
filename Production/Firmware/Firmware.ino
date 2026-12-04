@@ -4,55 +4,73 @@
 
 Adafruit_PWMServoDriver pwm = Adafruit_PWMServoDriver(0x40);
 
-const int SERVO_COUNT = 5;
-const int SERVO_MIN = 1200;
-const int SERVO_MAX = 1800;
-const int SERVO_CENTER = 1500;
+#define SERVO_MIN 1200
+#define SERVO_MAX 1800
 
-void setServo(uint8_t channel, uint16_t pulse) {
-  uint32_t ticks = (uint32_t)pulse * 4096UL * 50UL / 1000000UL;
+#define THUMB 0
+#define INDEX 1
+#define MIDDLE 2
+#define RING 3
+#define LITTLE 4
+
+void moveServo(int channel, int angle) {
+  angle = constrain(angle, 0, 180);
+  int pulse = map(angle, 0, 180, SERVO_MIN, SERVO_MAX);
+  int ticks = pulse * 4096L * 50L / 1000000L;
   pwm.setPWM(channel, 0, ticks);
 }
 
-void sweepServo(uint8_t channel) {
-  for (int pulse = SERVO_CENTER; pulse <= SERVO_MAX; pulse += 10) {
-    setServo(channel, pulse);
-    delay(20);
-  }
+void rock() {
+  moveServo(THUMB, 20);
+  moveServo(INDEX, 20);
+  moveServo(MIDDLE, 20);
+  moveServo(RING, 20);
+  moveServo(LITTLE, 20);
+}
 
-  delay(300);
+void paper() {
+  moveServo(THUMB, 160);
+  moveServo(INDEX, 160);
+  moveServo(MIDDLE, 160);
+  moveServo(RING, 160);
+  moveServo(LITTLE, 160);
+}
 
-  for (int pulse = SERVO_MAX; pulse >= SERVO_MIN; pulse -= 10) {
-    setServo(channel, pulse);
-    delay(20);
-  }
-
-  delay(300);
-
-  for (int pulse = SERVO_MIN; pulse <= SERVO_CENTER; pulse += 10) {
-    setServo(channel, pulse);
-    delay(20);
-  }
-
-  delay(500);
+void scissors() {
+  moveServo(THUMB, 20);
+  moveServo(INDEX, 160);
+  moveServo(MIDDLE, 160);
+  moveServo(RING, 20);
+  moveServo(LITTLE, 20);
 }
 
 void setup() {
+  Serial.begin(9600);
   pwm.begin();
   pwm.setPWMFreq(50);
   delay(500);
-
-  for (int i = 0; i < SERVO_COUNT; i++) {
-    setServo(i, SERVO_CENTER);
-  }
-
-  delay(1000);
+  randomSeed(analogRead(A0));
+  rock();
+  Serial.println("RPS-9000 Ready!");
 }
 
 void loop() {
-  for (int channel = 0; channel < SERVO_COUNT; channel++) {
-    sweepServo(channel);
+  int choice = random(0, 3);
+
+  Serial.println("Rock Paper Scissors!");
+
+  if (choice == 0) {
+    Serial.println("ROCK");
+    rock();
+  } 
+  else if (choice == 1) {
+    Serial.println("PAPER");
+    paper();
+  } 
+  else {
+    Serial.println("SCISSORS");
+    scissors();
   }
 
-  delay(1000);
+  delay(3000);
 }
